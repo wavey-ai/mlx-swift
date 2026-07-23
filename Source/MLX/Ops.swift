@@ -1141,7 +1141,7 @@ public enum QuantizationMode: String, Codable, Sendable {
 ///   - stream: Stream or device to evaluate on
 ///
 /// ### See Also
-/// - ``quantized(_:groupSize:bits:mode:globalScale:stream:)``
+/// - ``quantized(_:groupSize:bits:mode:stream:)``
 /// - ``quantizedMM(_:_:scales:biases:transpose:groupSize:bits:mode:stream:)``
 public func dequantized(
     _ w: MLXArray,
@@ -1374,28 +1374,6 @@ public func expm1(_ array: MLXArray, stream: StreamOrDevice = .default) -> MLXAr
     return MLXArray(result)
 }
 
-/// Convert an E4M3 FP8 array to the given floating-point ``DType``.
-///
-/// The input array is interpreted as raw FP8 bytes.
-///
-/// - Parameters:
-///   - array: input array containing E4M3 FP8 values
-///   - dtype: data type of the output array
-///   - stream: stream or device to evaluate on
-///
-/// ### See Also
-/// - ``toFP8(_:stream:)``
-/// - <doc:conversion>
-public func fromFP8(
-    _ array: MLXArray,
-    dtype: DType = .bfloat16,
-    stream: StreamOrDevice = .default
-) -> MLXArray {
-    var result = mlx_array_new()
-    mlx_from_fp8(&result, array.ctx, dtype.cmlxDtype, stream.ctx)
-    return MLXArray(result)
-}
-
 @available(*, deprecated, renamed: "gatherMM(_:_:lhsIndices:rhsIndices:sortedIndices:stream:)")
 public func gatherMatmul(
     _ a: MLXArray, _ b: MLXArray, lhsIndices: MLXArray? = nil, rhsIndices: MLXArray? = nil,
@@ -1507,27 +1485,6 @@ public func gatherQuantizedMM(
         gs, bits, mode.rawValue, sortedIndices,
         stream.ctx)
 
-    return MLXArray(result)
-}
-
-/// Perform a matrix multiplication but segment the inner dimension and
-/// save the result for each segment separately.
-///
-/// - Parameters:
-///   - a: array of shape `MxK`
-///   - b: array of shape `KxN`
-///   - segments: offsets into the inner dimension for each segment
-///   - stream: stream or device to evaluate on
-/// - Returns: result per segment of shape `MxN`
-/// ### See Also
-/// - <doc:arithmetic>
-public func segmentedMM(
-    _ a: MLXArray, _ b: MLXArray,
-    segments: MLXArray,
-    stream: StreamOrDevice = .default
-) -> MLXArray {
-    var result = mlx_array_new()
-    mlx_segmented_mm(&result, a.ctx, b.ctx, segments.ctx, stream.ctx)
     return MLXArray(result)
 }
 
@@ -2391,7 +2348,7 @@ public func putAlong(
 /// [this documentation](https://ml-explore.github.io/mlx/build/html/python/_autosummary/mlx.core.quantize.html)
 ///
 /// ### See Also
-/// - ``dequantized(_:scales:biases:groupSize:bits:mode:globalScale:dtype:stream:)``
+/// - ``dequantized(_:scales:biases:groupSize:bits:mode:dtype:stream:)``
 /// - ``quantizedMM(_:_:scales:biases:transpose:groupSize:bits:mode:stream:)``
 public func quantized(
     _ w: MLXArray,
@@ -2450,8 +2407,8 @@ public func quantizedMatmul(
 ///   - stream: Stream or device to evaluate on
 ///
 /// ### See Also
-/// - ``dequantized(_:scales:biases:groupSize:bits:mode:globalScale:dtype:stream:)``
-/// - ``quantized(_:groupSize:bits:mode:globalScale:stream:)``
+/// - ``dequantized(_:scales:biases:groupSize:bits:mode:dtype:stream:)``
+/// - ``quantized(_:groupSize:bits:mode:stream:)``
 public func quantizedMM(
     _ x: MLXArray, _ w: MLXArray, scales: MLXArray, biases: MLXArray?,
     transpose: Bool = true,
@@ -2687,7 +2644,6 @@ public func softMax(
 /// - Parameters:
 ///     - array: input array
 ///     - axes: axes to compute the softmax over
-///     - precise: if true, compute a more precise softmax by scaling the input
 ///     - stream: stream or device to evaluate on
 ///
 /// ### See Also
@@ -2722,7 +2678,6 @@ public func softMax(
 /// - Parameters:
 ///     - array: input array
 ///     - axis: axis to compute the softmax over
-///     - precise: if true, compute a more precise softmax by scaling the input
 ///     - stream: stream or device to evaluate on
 ///
 /// ### See Also
@@ -2755,7 +2710,6 @@ public func softMax(_ array: MLXArray, precise: Bool = false, stream: StreamOrDe
 ///
 /// - Parameters:
 ///     - array: input array
-///     - precise: if true, compute a more precise softmax by scaling the input
 ///     - stream: stream or device to evaluate on
 ///
 /// ### See Also
@@ -3095,21 +3049,6 @@ public func tiled(_ array: MLXArray, repetitions: Int, stream: StreamOrDevice = 
 {
     var result = mlx_array_new()
     mlx_tile(&result, array.ctx, [repetitions.int32], 1, stream.ctx)
-    return MLXArray(result)
-}
-
-/// Convert a floating-point array to E4M3 FP8 bytes.
-///
-/// - Parameters:
-///   - array: input array
-///   - stream: stream or device to evaluate on
-///
-/// ### See Also
-/// - ``fromFP8(_:dtype:stream:)``
-/// - <doc:conversion>
-public func toFP8(_ array: MLXArray, stream: StreamOrDevice = .default) -> MLXArray {
-    var result = mlx_array_new()
-    mlx_to_fp8(&result, array.ctx, stream.ctx)
     return MLXArray(result)
 }
 

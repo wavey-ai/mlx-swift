@@ -10,7 +10,7 @@
 - ``Module/parameters()``
 - ``Module/trainableParameters()``
 - ``Module/update(parameters:)``
-- ``Module/update(parameters:verify:path:modulePath:)``
+- ``Module/update(parameters:verify:)``
 
 ### Layers (sub-modules)
 
@@ -20,7 +20,7 @@
 - ``Module/modules()``
 - ``Module/namedModules()``
 - ``Module/update(modules:)``
-- ``Module/update(modules:verify:path:modulePath:)``
+- ``Module/update(modules:verify:)``
 - ``Module/visit(modules:)``
 
 ### Traversal

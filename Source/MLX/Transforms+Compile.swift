@@ -88,18 +88,10 @@ final class CompiledFunction: @unchecked (Sendable) {
         // but will be able to re-evaluate with fresh state if needed
         evalLock.lock()
         var compiled = mlx_closure_new()
-        let compileStatus = mlx_detail_compile(&compiled, innerClosure, id, shapeless, [], 0)
+        mlx_detail_compile(&compiled, innerClosure, id, shapeless, [], 0)
         defer {
             mlx_closure_free(compiled)
             evalLock.unlock()
-        }
-
-        // mlx_error was already dispatched on failure:
-        //   • outside withError — fatalError was called; we won't reach here
-        //   • inside withError  — error is stored in the ErrorBox; return [] so
-        //                         withError can throw instead of crashing downstream
-        guard compileStatus == 0 else {
-            return []
         }
 
         let innerInputs = arguments + stateInputs
@@ -109,12 +101,8 @@ final class CompiledFunction: @unchecked (Sendable) {
         // will compile the function (if needed) and evaluate the
         // compiled graph
         var resultVector = mlx_vector_array_new()
-        let applyStatus = mlx_closure_apply(&resultVector, compiled, innerInputsVector)
+        mlx_closure_apply(&resultVector, compiled, innerInputsVector)
         defer { mlx_vector_array_free(resultVector) }
-
-        guard applyStatus == 0 else {
-            return []
-        }
 
         let resultsPlusStateOutput = mlx_vector_array_values(resultVector)
 
@@ -176,11 +164,7 @@ public func compile(
     }
 
     return { a in
-        let r = compileState.call([a])
-        // r is empty only when an MLX error fired inside a withError scope — the
-        // error is already stored in the ErrorBox.  Return a placeholder so that
-        // withError can throw instead of crashing with "Index out of range".
-        return r.isEmpty ? MLXArray(0) : r[0]
+        compileState.call([a])[0]
     }
 }
 
@@ -201,8 +185,7 @@ public func compile(
     }
 
     return { a, b in
-        let r = compileState.call([a, b])
-        return r.isEmpty ? MLXArray(0) : r[0]
+        compileState.call([a, b])[0]
     }
 }
 
@@ -223,8 +206,7 @@ public func compile(
     }
 
     return { a, b, c in
-        let r = compileState.call([a, b, c])
-        return r.isEmpty ? MLXArray(0) : r[0]
+        compileState.call([a, b, c])[0]
     }
 }
 
